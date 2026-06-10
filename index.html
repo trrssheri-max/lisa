@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code × DeepSeek 配置工具</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0e;
+    --card: #13131a;
+    --border: #22222e;
+    --accent: #6c63ff;
+    --green: #00e5a0;
+    --text: #e2e2f0;
+    --muted: #5a5a72;
+    --input-bg: #0d0d14;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .top {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .logo-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 16px;
+  }
+
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .step-row:last-child { margin-bottom: 0; }
+
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-body { flex: 1; }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .step-desc a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  .result-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+    line-height: 1.8;
+    word-break: break-all;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    transition: border-color 0.3s;
+    position: relative;
+  }
+
+  .result-box.ready {
+    border-color: rgba(0,229,160,0.3);
+  }
+
+  .placeholder-text {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .btn-copy {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    color: white;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-copy:hover { opacity: 0.9; }
+  .btn-copy:active { transform: scale(0.98); }
+  .btn-copy:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-copy.copied {
+    background: linear-gradient(135deg, var(--green), #00b37a);
+  }
+
+  .instruction {
+    background: rgba(0,229,160,0.05);
+    border: 1px solid rgba(0,229,160,0.15);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 13px;
+    color: rgba(0,229,160,0.8);
+    line-height: 1.7;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .instruction.show { display: block; }
+
+  .instruction ol {
+    padding-left: 18px;
+    margin-top: 6px;
+  }
+
+  .instruction ol li { margin-bottom: 4px; }
+
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      CLAUDE CODE × DEEPSEEK
+      <div class="logo-dot"></div>
+    </div>
+    <h1>一键生成<em>配置命令</em></h1>
+    <p class="sub">填入你的 API Key，复制命令，粘贴到 PowerShell，完成。</p>
+  </div>
+
+  <div class="card">
+
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">安装 Node.js</div>
+        <div class="step-desc">点击下方按钮直接下载，双击安装包一路点「Next」即可。安装完成后<strong>重启电脑</strong>再继续。</div>
+        <div class="btn-row">
+          <a href="https://nodejs.org/dist/v20.19.2/node-v20.19.2-x64.msi" target="_blank" class="btn-copy" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">
+            下载 Node.js（Windows 64位）
+          </a>
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--muted);">
+          如果你是32位系统或Mac，请前往 <a href="https://nodejs.org/en/download" target="_blank" style="color:var(--accent)">nodejs.org/en/download</a> 选择对应版本。
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">安装 Claude Code</div>
+        <div class="step-desc">打开 PowerShell，复制下方命令粘贴执行，等待安装完成（约1-3分钟）。</div>
+        <div class="result-box" style="min-height:auto; padding: 12px 16px;">
+          <span id="installcmd" style="color: #6c63ff;">npm install -g @anthropic-ai/claude-code</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-copy" onclick="copyInstall()">复制安装命令</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">获取 DeepSeek API Key</div>
+        <div class="step-desc">
+          前往 <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册登录，点击左侧「API Keys」→「创建 API Key」，复制保存。
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">粘贴你的 API Key</div>
+        <div class="step-desc">Key 以 sk- 开头，仅在本页面使用，不会上传任何服务器。</div>
+        <div class="input-wrap">
+          <input type="text" id="apikey" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" oninput="generate()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="step-row">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">复制配置命令</div>
+        <div class="step-desc">命令已自动生成，点击复制后粘贴到 PowerShell 执行。</div>
+        <div class="result-box" id="result">
+          <span class="placeholder-text">等待输入 API Key...</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-copy" id="copybtn" onclick="copyCmd()" disabled>复制命令</button>
+        </div>
+        <div class="instruction" id="instruction">
+          <strong>执行步骤：</strong>
+          <ol>
+            <li>打开 PowerShell（右键开始菜单 → Windows PowerShell）</li>
+            <li>粘贴上方命令（Ctrl+V），回车执行</li>
+            <li>关闭 PowerShell，重新打开</li>
+            <li>输入 <strong>claude</strong> 回车，开始使用</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="note">
+    配置完成后花的是你 DeepSeek 账户的 token<br>
+    充值地址：<a href="https://platform.deepseek.com/top_up" target="_blank" style="color:var(--accent)">platform.deepseek.com/top_up</a>
+  </p>
+
+</div>
+
+<script>
+  let currentCmd = '';
+
+  function copyInstall() {
+    navigator.clipboard.writeText('npm install -g @anthropic-ai/claude-code').then(() => {
+      event.target.textContent = '已复制 ✓';
+      event.target.classList.add('copied');
+      setTimeout(() => {
+        event.target.textContent = '复制安装命令';
+        event.target.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function generate() {
+    const key = document.getElementById('apikey').value.trim();
+    const result = document.getElementById('result');
+    const copybtn = document.getElementById('copybtn');
+    const instruction = document.getElementById('instruction');
+
+    if (!key) {
+      result.innerHTML = '<span class="placeholder-text">等待输入 API Key...</span>';
+      result.classList.remove('ready');
+      copybtn.disabled = true;
+      instruction.classList.remove('show');
+      currentCmd = '';
+      return;
+    }
+
+    const cmd = `[System.Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY","${key}","User"); [System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL","https://api.deepseek.com/anthropic","User"); Write-Host "配置完成！请关闭此窗口重新打开PowerShell，输入claude使用。" -ForegroundColor Green`;
+
+    currentCmd = cmd;
+    result.textContent = cmd;
+    result.classList.add('ready');
+    copybtn.disabled = false;
+    copybtn.textContent = '复制命令';
+    copybtn.classList.remove('copied');
+    instruction.classList.add('show');
+  }
+
+  function copyCmd() {
+    if (!currentCmd) return;
+    navigator.clipboard.writeText(currentCmd).then(() => {
+      const btn = document.getElementById('copybtn');
+      btn.textContent = '已复制 ✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '复制命令';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
